@@ -1,0 +1,17 @@
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.csproj.AssemblyReference.cache
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.GeneratedMSBuildEditorConfig.editorconfig
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.AssemblyInfoInputs.cache
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.AssemblyInfo.cs
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.csproj.CoreCompileInputs.cache
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/bin/Debug/net8.0/PoliciaContactos
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/bin/Debug/net8.0/PoliciaContactos.deps.json
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/bin/Debug/net8.0/PoliciaContactos.runtimeconfig.json
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/bin/Debug/net8.0/PoliciaContactos.dll
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/bin/Debug/net8.0/PoliciaContactos.pdb
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/bin/Debug/net8.0/HtmlAgilityPack.dll
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaC.5CCE8C1C.Up2Date
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.dll
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/refint/PoliciaContactos.dll
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.pdb
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/PoliciaContactos.genruntimeconfig.cache
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net8.0/ref/PoliciaContactos.dll
