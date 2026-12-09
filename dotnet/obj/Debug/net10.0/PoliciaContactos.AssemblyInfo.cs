@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PoliciaContactos")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba16cd201901217b91990d9b2a33dd8561cfed1c")]
 [assembly: System.Reflection.AssemblyProductAttribute("PoliciaContactos")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PoliciaContactos")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

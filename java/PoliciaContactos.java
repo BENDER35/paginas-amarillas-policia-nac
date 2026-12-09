@@ -65,43 +65,6 @@ public class PoliciaContactos {
 
         int responseCode = conn.getResponseCode();
 
-        // Si es redirect (301/302/303/307/308), intentar leer el contenido igualmente
-        // o seguir el redirect manualmente un máximo de 1 vez
-        if (responseCode == HttpURLConnection.HTTP_MOVED_TEMP || responseCode == HttpURLConnection.HTTP_MOVED_PERM || 
-            responseCode == HttpURLConnection.HTTP_SEE_OTHER) {
-            String location = conn.getHeaderField("Location");
-            if (location != null) {
-                // Intentar seguir un redirect una vez
-                try {
-                    URL redirectUrl = new URL(urlString + (urlString.contains("?") ? "&" : "?") + "redirect_from=" + responseCode);
-                    // Reconectar con la URL de destino
-                    URL urlRedirect = new URL(location);
-                    HttpURLConnection conn2 = (HttpURLConnection) urlRedirect.openConnection();
-                    conn2.setRequestMethod("GET");
-                    conn2.setRequestProperty("User-Agent", USER_AGENT);
-                    conn2.setInstanceFollowRedirects(true);
-                    conn2.setConnectTimeout(10000);
-                    conn2.setReadTimeout(10000);
-                    conn2.connect();
-                    responseCode = conn2.getResponseCode();
-                    if (responseCode == HttpURLConnection.HTTP_OK) {
-                        BufferedReader in2 = new BufferedReader(new InputStreamReader(conn2.getInputStream()));
-                        StringBuilder response2 = new StringBuilder();
-                        String inputLine2;
-                        while ((inputLine2 = in2.readLine()) != null) {
-                            response2.append(inputLine2);
-                        }
-                        in2.close();
-                        conn2.disconnect();
-                        return response2.toString();
-                    }
-                    conn2.disconnect();
-                } catch (Exception e2) {
-                    // No pudimos seguir el redirect, continuamos con el código actual
-                }
-            }
-        }
-
         if (responseCode != HttpURLConnection.HTTP_OK) {
             throw new RuntimeException("HTTP error code: " + responseCode);
         }
@@ -127,64 +90,134 @@ public class PoliciaContactos {
         return "Sin título";
     }
 
+    /**
+     * Extrae teléfonos usando múltiples patrones mejorados
+     * Busca: enlaces tel:, patrones de clase, y el número de emergencia 092
+     */
     private static void extractPhones(String html) {
-        // Patrones para teléfonos españoles - including emergency number 092
-        String[] patterns = {
-            "<a[^>]*href=\"tel:[^\"]*\"[^>]*>(.*?)</a>",
-            "<span[^>]*class=[^\"]*phone[^\"]*>(.*?)</span>",
-            "<div[^>]*class=[^\"]*contacto[^\"]*>(.*?)</div>",
-            "092"  // Teléfono de atención ciudadana de la Policía Nacional
-        };
-
         boolean found = false;
-        for (String pattern : patterns) {
-            Pattern p = Pattern.compile(pattern, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-            Matcher m = p.matcher(html);
-            while (m.find()) {
-                String text = m.group(1).trim();
+
+        // Patrón 1: Enlaces tel:
+        String pattern1 = "<a[^>]*href=\"tel:[^\"]*\"[^>]*>(.*?)</a>";
+        Pattern p1 = Pattern.compile(pattern1, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+        Matcher m1 = p1.matcher(html);
+        while (m1.find()) {
+            String text = m1.group(1).trim();
+            if (!text.isEmpty() && text.length() > 2 && !text.equalsIgnoreCase("092")) {
+                System.out.println("  - " + text);
+                found = true;
+            }
+        }
+
+        // Patrón 2: Número de emergencia 092 (patrón suelto)
+        String pattern2 = "092";
+        Pattern p2 = Pattern.compile(pattern2, Pattern.CASE_INSENSITIVE);
+        Matcher m2 = p2.matcher(html);
+        int count2 = 0;
+        while (m2.find()) {
+            count2++;
+        }
+        if (count2 > 0 && !found) {
+            System.out.println("  - 092 (atención ciudadana)");
+            found = true;
+        }
+
+        // Patrón 3: Clases comunes de teléfono
+        String[] patronesClase = {
+            "<span[^>]*class=[^\"]*[Pp]hone[^\"]*>(.*?)</span>",
+            "<div[^>]*class=[^\"]*[Tt]el[^\"]*>(.*?)</div>",
+            "<i[^>]*class=[^\"]*[Fa] [Ii]con[^\"]*>(.*?)</i>"
+        };
+        for (String pCl : patronesClase) {
+            Pattern p3 = Pattern.compile(pCl, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+            Matcher m3 = p3.matcher(html);
+            while (m3.find()) {
+                String text = m3.group(1).trim();
                 if (!text.isEmpty() && text.length() > 2) {
                     System.out.println("  - " + text);
                     found = true;
                 }
             }
         }
+
         if (!found) {
-            System.out.println("  No se encontraron números de teléfono (092 para atención ciudadana)");
+            System.out.println("  No se encontraron números de teléfono específicos");
         }
     }
 
+    /**
+     * Extrae correos electrónicos con patrones mejorados
+     */
     private static void extractEmails(String html) {
-        Pattern p = Pattern.compile("<a[^>]*href=\"mailto:[^\"]*\"[^>]*>(.*?)</a>", Pattern.CASE_INSENSITIVE);
-        Matcher m = p.matcher(html);
         boolean found = false;
-        while (m.find()) {
-            String text = m.group(1).trim();
-            String href = m.group(0);
+
+        // Patrón principal: enlaces mailto:
+        Pattern p1 = Pattern.compile("<a[^>]*href=\"mailto:[^\"]*\"[^>]*>(.*?)</a>", Pattern.CASE_INSENSITIVE);
+        Matcher m1 = p1.matcher(html);
+        while (m1.find()) {
+            String text = m1.group(1).trim();
+            String href = m1.group(0);
             String email = href.replaceAll(".*mailto:", "").replaceAll("\".*", "").trim();
-            if (!email.isEmpty()) {
+            if (!email.isEmpty() && !email.startsWith("@")) {
                 System.out.println("  - " + email);
                 found = true;
             }
         }
+
+        // Patrón secundario: emails sueltos en texto (pattern@pattern)
+        if (!found) {
+            Pattern p2 = Pattern.compile("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}", Pattern.CASE_INSENSITIVE);
+            Matcher m2 = p2.matcher(html);
+            while (m2.find()) {
+                String email = m2.group();
+                if (!email.contains("://") && !email.contains("http")) {
+                    System.out.println("  - " + email);
+                    found = true;
+                }
+            }
+        }
+
         if (!found) {
             System.out.println("  No se encontraron correos electrónicos");
         }
     }
 
+    /**
+     * Extrae direcciones con patrones más específicos
+     */
     private static void extractAddresses(String html) {
-        // Busca direcciones en el contenido de la página
-        Pattern p = Pattern.compile("<p[^>]*>(.*?Dirección.*?)</p>|<div[^>]*>(.*?Dirección.*?)</div>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-        Matcher m = p.matcher(html);
         boolean found = false;
-        while (m.find()) {
-            String text = "";
-            if (m.group(1) != null) text = m.group(1);
-            if (m.group(2) != null) text = m.group(2);
-            if (text != null && !text.trim().isEmpty()) {
-                System.out.println("  - " + text.trim());
+
+        // Patrón 1: Párrafos/divs con la palabra "Dirección"
+        String pattern1 = "<(p|div)[^>]*>(.*?[Dd]irección(?: [Aa-z]+)*)</(p|div)>";
+        Pattern p1 = Pattern.compile(pattern1, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+        Matcher m1 = p1.matcher(html);
+        while (m1.find()) {
+            String text = m1.group(2).trim();
+            if (!text.isEmpty() && text.length() > 5) {
+                System.out.println("  - " + text);
                 found = true;
             }
         }
+
+        // Patrón 2: Direcciones completas con patrones de calle, ciudad, código postal
+        String[] patronesDir = {
+            "<span[^>]*class=[^\"]*[Aa]ddress[^\"]*>(.*?)</span>",
+            "<div[^>]*>[^<]*C/ [A-Za-záéíóúñÁÉÍÓÚñ0-9]+[^<]*</div>",
+            "<p[^>]*>[^<]*[Pp]as[^<]*</p>"
+        };
+        for (String pDir : patronesDir) {
+            Pattern p3 = Pattern.compile(pDir, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+            Matcher m3 = p3.matcher(html);
+            while (m3.find()) {
+                String text = m3.group(1) != null ? m3.group(1) : m3.group(0);
+                if (text != null && !text.trim().isEmpty() && text.trim().length() > 5) {
+                    System.out.println("  - " + text.trim().replaceAll("<[^>]*>", ""));
+                    found = true;
+                }
+            }
+        }
+
         if (!found) {
             System.out.println("  No se encontraron direcciones específicas");
         }

@@ -15,3 +15,4 @@
 /home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net10.0/PoliciaContactos.pdb
 /home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net10.0/PoliciaContactos.genruntimeconfig.cache
 /home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net10.0/ref/PoliciaContactos.dll
+/home/bender/Descargas/paginas_amarillas_policia_nac/dotnet/obj/Debug/net10.0/PoliciaContactos.sourcelink.json
