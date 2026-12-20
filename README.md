@@ -14,3 +14,22 @@
 - Verificar sin escribir: `bash scripts/mirror.sh --to gitlab --verify` y `bash scripts/mirror.sh --to github --verify`.
 - Detalle completo y comandos de compilación: [`PLATAFORMAS.md`](PLATAFORMAS.md).
 <!-- PLATAFORMAS:FIN -->
+
+---
+
+## Versión para Linux de bajos recursos / equipos antiguos (release aparte)
+
+Se publica una release separada **`v2026.12.20-lowres`** pensada para equipos con pocos recursos o hardware antiguo.
+
+### Qué incluye (cuando aplica)
+- `*-lowres-linux-x86_64.zip` / `.tar.gz`: paquete portable para Linux (incluye scripts `.py`/`.sh`, `.jar` Java si existe, y datos). Funciona en PCs antiguos con Linux 32/64-bit y pocos recursos.
+- `*_lowres_amd64.deb`: paquete Debian/Ubuntu (amd64) que instala el contenido en `/opt/<app>/` y un lanzador en `/usr/local/bin/`.
+- Para repos con Java: se incluye JAR ejecutable (`java -jar ...`) compatible con JRE 8+ (apto para equipos antiguos).
+- Para repos con Python: script ejecutable con Python 3 (sin dependencias pesadas).
+- Para repos con .NET: se incluye código fuente y se recomienda la build framework-dependent para bajo consumo; binarios self-contained solo en arquitecturas soportadas.
+
+### Recomendaciones para equipos antiguos / bajos recursos
+- Linux: usar el `.deb` o el `.tar.gz` portable. Preferir el JAR/script (mínimo consumo de RAM).
+- Windows antiguo: usar el `.jar` con JRE 8+ o el `.exe` si se incluye.
+- Evitar ejecutar varias búsquedas en paralelo; usar `--help` para opciones de límite.
+- No requiere GPU ni servicios en segundo plano.
